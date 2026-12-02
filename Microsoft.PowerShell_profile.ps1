@@ -106,3 +106,16 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
 }
 
 $wsl = "\\wsl.localhost\Ubuntu\home\$Env:UserName"
+
+#confirm winget install and upgrade
+function winget {
+    if ($args[0] -in "install", "upgrade") {
+        & winget.exe show $args[1..($args.Length-1)]
+        $confirm = Read-Host "`nProceed with $($args[0])? (y/N)"
+        if ($confirm -ne 'y') {
+            Write-Host "Cancelled." -ForegroundColor Yellow
+            return
+        }
+    }
+    & winget.exe @args
+}
