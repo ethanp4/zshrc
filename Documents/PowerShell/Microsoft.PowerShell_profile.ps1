@@ -42,13 +42,6 @@ Set-PSReadLineKeyHandler -Key Enter -ScriptBlock {
 }
 
 
-#reopen on previous pwd
-$lastDirFile = Join-Path $HOME ".last_pwd"
-if ($PWD.ProviderPath -eq $HOME -and (Test-Path $lastDirFile)) {
-  $lastDir = Get-Content $lastDirFile -Raw
-  if (Test-Path $lastDir) { Set-Location $lastDir }
-}
-
 #prompt
 $hostName = [System.Net.Dns]::GetHostName()
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -107,15 +100,10 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
 
 $wsl = "\\wsl.localhost\Ubuntu\home\$Env:UserName"
 
-#confirm winget install and upgrade
-function winget {
-    if ($args[0] -in "install", "upgrade") {
-        & winget.exe show $args[1..($args.Length-1)]
-        $confirm = Read-Host "`nProceed with $($args[0])? (y/N)"
-        if ($confirm -ne 'y') {
-            Write-Host "Cancelled." -ForegroundColor Yellow
-            return
-        }
-    }
-    & winget.exe @args
+
+#reopen on previous pwd, which the prompt saves
+$lastDirFile = Join-Path $HOME ".last_pwd"
+if ($PWD.ProviderPath -eq $HOME -and (Test-Path $lastDirFile)) {
+  $lastDir = Get-Content $lastDirFile -Raw
+  if (Test-Path $lastDir) { Set-Location $lastDir }
 }
