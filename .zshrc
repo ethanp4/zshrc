@@ -131,6 +131,13 @@ if [[ -n $WSL_DISTRO_NAME ]]; then
   hash -d win=$WINHOME
 fi
 
+#window title: user@host and folder at the prompt, plus the command while one runs
+autoload -Uz add-zsh-hook
+function title_at_prompt { print -Pn "\e]0;%n@%m: %~\a" }
+function title_for_command { print -Pn "\e]0;%n@%m: %~ - "; print -rn -- "$1"; print -n "\a" }
+add-zsh-hook precmd title_at_prompt
+add-zsh-hook preexec title_for_command
+
 eval "$(zoxide init zsh)"
 
 alias diff='diff --color=auto'
@@ -147,3 +154,5 @@ export LESS='-R --use-color -Dd+r$Du+b$'
 
 bindkey "^H" backward-kill-word
 bindkey "5~" kill-word
+
+
